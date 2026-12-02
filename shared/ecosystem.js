@@ -247,8 +247,169 @@
       if (e.key === 'Escape' && modal && modal.classList.contains('open')) {
         closeModal();
       }
+      if (e.key === 'Escape') {
+        var vpModal = document.getElementById('ecoVideoModal');
+        if (vpModal && vpModal.classList.contains('open')) {
+          closeVideoPlayer();
+        }
+      }
+    });
+
+    mountVideoPlayer();
+  }
+
+  /* =======================================================================
+     SHARED VIDEO PLAYER & CARD RENDERER ACROSS ALL 4 MICROSERVICES
+     ======================================================================= */
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getYoutubeId(url) {
+    var str = String(url || '');
+    var m = str.match(/[?&]v=([^&#]+)/) || str.match(/youtu\.be\/([^?&#]+)/);
+    return m ? m[1] : '';
+  }
+
+  function getYoutubeThumb(url) {
+    var id = getYoutubeId(url);
+    return id ? 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg' : '';
+  }
+
+  function mountVideoPlayer() {
+    if (document.getElementById('ecoVideoModal')) return;
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      '<div class="eco-vp-backdrop" id="ecoVideoModal" role="dialog" aria-modal="true" aria-labelledby="ecoVpTitle">' +
+        '<div class="eco-vp-modal">' +
+          '<div class="eco-vp-head">' +
+            '<div style="min-width:0;">' +
+              '<div class="eco-vp-ch" id="ecoVpChannel"></div>' +
+              '<div class="eco-vp-title" id="ecoVpTitle"></div>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:7px;flex-shrink:0;">' +
+              '<a id="ecoVpExternal" href="#" target="_blank" rel="noopener noreferrer" class="eco-vbtn">YouTube ↗</a>' +
+              '<button type="button" class="eco-close-btn" id="ecoVpCloseBtn">ESC ✕</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="eco-vp-iframe-wrap">' +
+            '<iframe id="ecoVpIframe" src="" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
+
+    var vpModal = document.getElementById('ecoVideoModal');
+    var vpClose = document.getElementById('ecoVpCloseBtn');
+    if (vpClose) vpClose.addEventListener('click', closeVideoPlayer);
+    if (vpModal) {
+      vpModal.addEventListener('click', function (e) {
+        if (e.target === vpModal) closeVideoPlayer();
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      var trigger = e.target.closest('[data-eco-watch]');
+      if (!trigger) return;
+      e.preventDefault();
+      openVideoPlayer({
+        url: trigger.getAttribute('data-eco-url') || '',
+        title: trigger.getAttribute('data-eco-title') || 'Video Walkthrough',
+        channel: trigger.getAttribute('data-eco-channel') || 'YouTube'
+      });
     });
   }
+
+  function openVideoPlayer(opts) {
+    mountVideoPlayer();
+    var url = (opts && opts.url) || '';
+    var title = (opts && opts.title) || 'Video Walkthrough';
+    var channel = (opts && opts.channel) || 'YouTube';
+    var ytId = getYoutubeId(url);
+    if (!ytId) {
+      if (url) window.open(url, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    var chEl = document.getElementById('ecoVpChannel');
+    var tiEl = document.getElementById('ecoVpTitle');
+    var exEl = document.getElementById('ecoVpExternal');
+    var ifEl = document.getElementById('ecoVpIframe');
+    var modalEl = document.getElementById('ecoVideoModal');
+    if (chEl) chEl.textContent = channel;
+    if (tiEl) tiEl.textContent = title;
+    if (exEl) exEl.href = url;
+    if (ifEl) ifEl.src = 'https://www.youtube-nocookie.com/embed/' + ytId + '?autoplay=1&rel=0';
+    if (modalEl) modalEl.classList.add('open');
+  }
+
+  function closeVideoPlayer() {
+    var modalEl = document.getElementById('ecoVideoModal');
+    var ifEl = document.getElementById('ecoVpIframe');
+    if (ifEl) ifEl.src = '';
+    if (modalEl) modalEl.classList.remove('open');
+  }
+
+  function renderVideoCard(opts) {
+    var url = (opts && opts.url) || '';
+    var title = (opts && opts.title) || '';
+    var channel = (opts && opts.channel) || '';
+    var summary = (opts && opts.summary) || '';
+    var badgesHtml = (opts && opts.badgesHtml) || '';
+    var extraBtnHtml = (opts && opts.extraBtnHtml) || '';
+
+    var displayTitle = title;
+    var displayChannel = channel;
+    if (!displayChannel && displayTitle.indexOf(':') > 0 && displayTitle.indexOf(':') < 28) {
+      displayChannel = displayTitle.split(':')[0].trim();
+    }
+    if (!displayChannel) {
+      displayChannel = getYoutubeId(url) ? 'YouTube Talk' : 'YouTube Search';
+    }
+
+    var thumb = getYoutubeThumb(url);
+    var isDirect = !!thumb;
+    var thumbHtml = isDirect
+      ? '<div class="eco-video-thumb" data-eco-watch="1" data-eco-url="' + escHtml(url) + '" data-eco-title="' + escHtml(displayTitle) + '" data-eco-channel="' + escHtml(displayChannel) + '" role="button" tabindex="0" aria-label="Watch ' + escHtml(displayTitle) + '">' +
+          '<img src="' + escHtml(thumb) + '" alt="' + escHtml(displayTitle) + '" loading="lazy" />' +
+          '<div class="eco-video-play-pill"><span class="eco-video-play-circle">▶</span></div>' +
+        '</div>'
+      : '';
+
+    var watchBtnHtml = isDirect
+      ? '<button type="button" class="eco-vbtn eco-vbtn-watch" data-eco-watch="1" data-eco-url="' + escHtml(url) + '" data-eco-title="' + escHtml(displayTitle) + '" data-eco-channel="' + escHtml(displayChannel) + '">▶ Watch</button>'
+      : '';
+
+    return (
+      '<article class="eco-video-card">' +
+        thumbHtml +
+        '<div class="eco-video-body">' +
+          '<div class="eco-video-meta">' +
+            '<span class="eco-video-ch' + (isDirect ? '' : ' search') + '">' + escHtml(displayChannel) + '</span>' +
+            (badgesHtml ? '<span>' + badgesHtml + '</span>' : '') +
+          '</div>' +
+          '<div class="eco-video-title">' + escHtml(displayTitle) + '</div>' +
+          (summary ? '<p class="eco-video-desc">' + escHtml(summary) + '</p>' : '') +
+          '<div class="eco-video-actions">' +
+            watchBtnHtml +
+            '<a class="eco-vbtn" href="' + escHtml(url) + '" target="_blank" rel="noopener noreferrer">' + (isDirect ? 'YouTube ↗' : 'Search YouTube ↗') + '</a>' +
+            extraBtnHtml +
+          '</div>' +
+        '</div>' +
+      '</article>'
+    );
+  }
+
+  window.EcoVideoPlayer = {
+    getYoutubeId: getYoutubeId,
+    getThumb: getYoutubeThumb,
+    open: openVideoPlayer,
+    close: closeVideoPlayer,
+    renderCard: renderVideoCard
+  };
 
   if (document.body) {
     mount();

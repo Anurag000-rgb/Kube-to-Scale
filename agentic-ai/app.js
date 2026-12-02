@@ -597,7 +597,15 @@ function renderLessonRefDrawers() {
     }
     if (drawer) {
       drawer.classList.toggle('open', isOpen);
-      drawer.innerHTML = renderLinkItems(items, icon);
+      const isVid = key === 'topicVideos' || key === 'stepVideos';
+      if (isVid && window.EcoVideoPlayer && items.length) {
+        const colsClass = key === 'stepVideos' ? 'cols-1' : 'cols-2';
+        drawer.innerHTML = `<div class="eco-video-grid ${colsClass}">${items.map(([lbl, url, sum]) =>
+          window.EcoVideoPlayer.renderCard({ url, title: lbl, summary: sum || '' })
+        ).join('')}</div>`;
+      } else {
+        drawer.innerHTML = renderLinkItems(items, icon);
+      }
     }
   });
 }
@@ -1827,11 +1835,14 @@ function renderResourcesPage() {
           <div class="channel-spec">${escapeHtml(ch.specialty)}</div>
           <div class="channel-desc">${escapeHtml(ch.summary)}</div>
           <div class="channel-featured-col">
-            ${ch.featured.map(([lbl, url]) => `
-              <div class="ref-link-wrap">
-                <a class="ref-link-item" href="${url}" target="_blank" rel="noopener noreferrer"><span>▶ ${escapeHtml(lbl)}</span><span>↗</span></a>
-              </div>
-            `).join('')}
+            ${ch.featured.map(([lbl, url]) => {
+              const isDirect = window.EcoVideoPlayer && window.EcoVideoPlayer.getYoutubeId(url);
+              return `
+              <div class="ref-link-wrap" style="display:flex;align-items:center;gap:6px;">
+                <a class="ref-link-item" style="flex:1;min-width:0;" href="${url}" target="_blank" rel="noopener noreferrer"><span>▶ ${escapeHtml(lbl)}</span><span>↗</span></a>
+                ${isDirect ? `<button type="button" class="eco-vbtn eco-vbtn-watch" style="padding:3px 7px;font-size:9.8px;flex-shrink:0;" data-eco-watch="1" data-eco-url="${escapeHtml(url)}" data-eco-title="${escapeHtml(lbl)}" data-eco-channel="${escapeHtml(ch.name)}">▶ Play</button>` : ''}
+              </div>`;
+            }).join('')}
           </div>
           <div class="channel-lesson-pills">
             <span style="font-family:var(--font-mono);font-size:9.6px;color:var(--muted);font-weight:700;">JUMP TO:</span>
@@ -1851,6 +1862,24 @@ function renderResourcesPage() {
     if (countEl) countEl.textContent = `Showing ${totalTalks} video walkthroughs across ${lessons.length} lessons`;
     if (!lessons.length) {
       box.innerHTML = `<div class="practice-card" style="text-align:center;font-family:var(--font-mono);font-size:12px;color:var(--muted);">No matching video walkthroughs found.</div>`;
+      return;
+    }
+    const allTalks = [];
+    lessons.forEach(l => {
+      const vids = (typeof LESSON_YT_OVERRIDES !== 'undefined' && LESSON_YT_OVERRIDES[l.id]) || [];
+      vids.forEach(([lbl, url, sum]) => {
+        if (!q || `${lbl} ${sum} ${l.title}`.toLowerCase().includes(q) || `${l.title} ${l.subtitle}`.toLowerCase().includes(q)) {
+          allTalks.push({ l, lbl, url, sum });
+        }
+      });
+    });
+    if (countEl) countEl.textContent = `Showing ${allTalks.length} video walkthroughs across ${lessons.length} lessons`;
+    if (window.EcoVideoPlayer) {
+      box.innerHTML = `<div class="eco-video-grid">${allTalks.map(({ l, lbl, url, sum }) => {
+        const badges = (l.tracks || []).slice(0, 2).map(t => `<span class="track-badge track-${t}" style="font-size:8.4px;padding:1px 5px;">${t === 'GUARDRAIL' ? 'SAFETY' : t}</span>`).join(' ');
+        const extra = `<button type="button" class="eco-vbtn eco-vbtn-jump" onclick="selectLesson('${l.id}', 0)">Lesson →</button>`;
+        return window.EcoVideoPlayer.renderCard({ url, title: lbl, summary: sum || '', badgesHtml: badges, extraBtnHtml: extra });
+      }).join('')}</div>`;
       return;
     }
     box.innerHTML = `<div class="docs-grid">${lessons.map(l => {

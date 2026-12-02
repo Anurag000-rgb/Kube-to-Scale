@@ -670,6 +670,14 @@ function renderRefDrawer(drawerId, btnId, links, icon, isOpen, labelBase) {
   btn.classList.toggle('active', isOpen);
   btn.textContent = `${icon} ${labelBase} ${isOpen ? '▲' : '▾'}`;
   dr.classList.toggle('open', isOpen);
+  const isVideoDrawer = drawerId === 'topicVideosDrawer' || drawerId === 'stepVideosDrawer';
+  if (isVideoDrawer && window.EcoVideoPlayer) {
+    const colsClass = drawerId === 'stepVideosDrawer' ? 'cols-1' : 'cols-2';
+    dr.innerHTML = `<div class="eco-video-grid ${colsClass}">${links.map(([lbl, url, summary]) =>
+      window.EcoVideoPlayer.renderCard({ url, title: lbl, summary: summary || '' })
+    ).join('')}</div>`;
+    return;
+  }
   dr.innerHTML = links.map(([lbl, url, summary]) => `
     <div class="ref-link-wrap">
       <a class="ref-link-item" href="${url}" target="_blank" rel="noopener noreferrer"><span>${icon} ${escapeHtml(lbl)}</span><span>↗</span></a>
@@ -1840,12 +1848,17 @@ function renderResourcesPage() {
         <div class="channel-spec">${escapeHtml(ch.specialty)}</div>
         <div class="channel-desc">${escapeHtml(ch.summary)}</div>
         <div class="channel-featured-col">
-          ${ch.featured.map(([lbl, url, sum]) => `
+          ${ch.featured.map(([lbl, url, sum]) => {
+            const isDirect = window.EcoVideoPlayer && window.EcoVideoPlayer.getYoutubeId(url);
+            return `
             <div class="ref-link-wrap">
-              <a class="ref-link-item" href="${url}" target="_blank" rel="noopener noreferrer"><span>▶ ${escapeHtml(lbl)}</span><span>↗</span></a>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <a class="ref-link-item" style="flex:1;min-width:0;" href="${url}" target="_blank" rel="noopener noreferrer"><span>▶ ${escapeHtml(lbl)}</span><span>↗</span></a>
+                ${isDirect ? `<button type="button" class="eco-vbtn eco-vbtn-watch" style="padding:3px 7px;font-size:9.8px;flex-shrink:0;" data-eco-watch="1" data-eco-url="${escapeHtml(url)}" data-eco-title="${escapeHtml(lbl)}" data-eco-channel="${escapeHtml(ch.name)}">▶ Play</button>` : ''}
+              </div>
               ${sum ? `<div class="ref-link-summary">${escapeHtml(sum)}</div>` : ''}
-            </div>
-          `).join('')}
+            </div>`;
+          }).join('')}
         </div>
         ${ch.relatedLessons?.length ? `
           <div class="channel-lesson-pills">
@@ -1882,12 +1895,23 @@ function renderResourcesPage() {
       box.innerHTML = `<div class="practice-card" style="text-align:center;color:var(--muted);font-family:var(--font-mono);font-size:12px;">No matching talks found.</div>`;
       return;
     }
-    box.innerHTML = `<div class="talks-grid">${filteredTalks.map(([lbl, url, sum]) => {
+    box.innerHTML = `<div class="eco-video-grid">${filteredTalks.map(([lbl, url, sum]) => {
       const linked = lessonByUrl[url];
+      const badgeHtml = `<span class="cert-badge ${linked ? `cert-${linked.certs[0]}` : 'cert-CNPE'}">${linked ? linked.certs[0] : 'CNCF'}</span>`;
+      const extraBtn = linked ? `<button type="button" class="eco-vbtn eco-vbtn-jump" onclick="openLessonFromResource('${linked.id}')">Lesson →</button>` : '';
+      if (window.EcoVideoPlayer) {
+        return window.EcoVideoPlayer.renderCard({
+          url,
+          title: lbl,
+          summary: sum || '',
+          badgesHtml: badgeHtml,
+          extraBtnHtml: extraBtn
+        });
+      }
       return `
         <article class="talk-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span class="cert-badge ${linked ? `cert-${linked.certs[0]}` : 'cert-CNPE'}">${linked ? linked.certs[0] : 'CNCF'}</span>
+            ${badgeHtml}
             ${linked ? `<button type="button" class="lesson-jump-pill" onclick="openLessonFromResource('${linked.id}')">${escapeHtml(linked.title)} →</button>` : ''}
           </div>
           <a class="talk-title-link" href="${url}" target="_blank" rel="noopener noreferrer"><span>▶ ${escapeHtml(lbl)}</span><span>↗</span></a>
