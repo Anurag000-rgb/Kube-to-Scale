@@ -1,0 +1,56 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: learn-to-scale-root
+  namespace: learn-to-scale
+  labels:
+    app.kubernetes.io/part-of: learn-to-scale
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: kube-to-scale-web
+                port:
+                  number: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: learn-to-scale-microservices
+  namespace: learn-to-scale
+  labels:
+    app.kubernetes.io/part-of: learn-to-scale
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /agentic-ai(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: agentic-ai-web
+                port:
+                  number: 80
+          - path: /ebpf(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: ebpf-web
+                port:
+                  number: 80
+          - path: /cncf-certs(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: cncf-certs-web
+                port:
+                  number: 80

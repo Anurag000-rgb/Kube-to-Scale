@@ -1,0 +1,9 @@
+.git
+.kiro
+.DS_Store
+**/.DS_Store
+*.log
+gateway
+k8s
+docker-compose.yml
+README.md

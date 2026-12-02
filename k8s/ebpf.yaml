@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ebpf-web
+  namespace: learn-to-scale
+  labels:
+    app: ebpf-web
+    app.kubernetes.io/part-of: learn-to-scale
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ebpf-web
+  template:
+    metadata:
+      labels:
+        app: ebpf-web
+    spec:
+      containers:
+        - name: web
+          image: ebpf-web:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ebpf-web
+  namespace: learn-to-scale
+  labels:
+    app: ebpf-web
+spec:
+  selector:
+    app: ebpf-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

@@ -1,0 +1,54 @@
+services:
+  kube-to-scale-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kube-to-scale-web
+    ports:
+      - "8081:80"
+    restart: unless-stopped
+
+  agentic-ai-web:
+    build:
+      context: .
+      dockerfile: agentic-ai/Dockerfile
+    container_name: agentic-ai-web
+    ports:
+      - "8082:80"
+    restart: unless-stopped
+
+  ebpf-web:
+    build:
+      context: .
+      dockerfile: ebpf/Dockerfile
+    container_name: ebpf-web
+    ports:
+      - "8083:80"
+    restart: unless-stopped
+
+  cncf-certs-web:
+    build:
+      context: .
+      dockerfile: cncf-certs/Dockerfile
+    container_name: cncf-certs-web
+    ports:
+      - "8084:80"
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    container_name: learn-to-scale-gateway
+    ports:
+      - "8080:80"
+    depends_on:
+      kube-to-scale-web:
+        condition: service_healthy
+      agentic-ai-web:
+        condition: service_healthy
+      ebpf-web:
+        condition: service_healthy
+      cncf-certs-web:
+        condition: service_healthy
+    restart: unless-stopped

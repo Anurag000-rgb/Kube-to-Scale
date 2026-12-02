@@ -91,6 +91,33 @@ No dependencies and no build. Either:
 - Script and stylesheet tags use `?v=` cache-busting query params for manual static deploys.
 - External video resources are either verified channel links or YouTube search links — no fabricated video IDs.
 
+## Microservices Architecture (Learn to Scale Ecosystem)
+
+Kube to Scale integrates three companion visual learning platforms as **decoupled microservices** behind a unified header switcher (`shared/ecosystem.css`, `shared/ecosystem.js`) and an Nginx reverse-proxy gateway:
+
+| Microservice | Route | Container / Port | Scope |
+|---|---|---|---|
+| **Kube to Scale** (Main) | `/` | `kube-to-scale-web` (`:8081 → :80`) | Kubernetes & CNCF tracks (CKA, CKAD, CKS, CNPE, OPERATOR) |
+| **Agentic AI on K8s** | `/agentic-ai/` | `agentic-ai-web` (`:8082 → :80`) | AIOps, MCP, GenAI inference, RAG, Guardrails & Capstones |
+| **eBPF on Scale** | `/ebpf/` | `ebpf-web` (`:8083 → :80`) | eBPF kernel architecture, XDP, Cilium, Labs & Workshops |
+| **CNCF Platform & Certs** | `/cncf-certs/` | `cncf-certs-web` (`:8084 → :80`) | CNPE, ICA, CCA, CAPA, OTCA & PCA mastery + IDP Lab & Mock Exam |
+| **API Gateway** | `:8080` | `learn-to-scale-gateway` (`:8080 → :80`) | Path-based reverse proxy (`/`, `/agentic-ai/`, `/ebpf/`, `/cncf-certs/`) |
+
+### Run as Docker Microservices + Nginx Gateway
+
+```bash
+docker compose up --build
+# Open http://localhost:8080/ (Gateway)
+# Direct microservice ports: :8081 (Kube), :8082 (Agentic AI), :8083 (eBPF), :8084 (CNCF Platform)
+```
+
+### Deploy to Kubernetes
+
+```bash
+kubectl apply -k k8s/
+# Creates namespace `learn-to-scale`, 4 Deployments + Services, and path-based Ingress
+```
+
 ## Development
 
 Feature work is tracked as specs under `.kiro/specs/` (requirements → design → tasks). Adding content is additive data: define new entries in the relevant `data-*.js` file and tag lessons with the appropriate `certs`.

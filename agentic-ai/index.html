@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic AI &amp; AIOps on K8s — Interactive Visual Learning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpolygon points='12,2.5 20.5,7.2 12,12 3.5,7.2' fill='%23EAE2FF' stroke='%231E1D1B' stroke-width='1.6'/%3E%3Cpolygon points='3.5,7.2 12,12 12,21.5 3.5,16.8' fill='%23D9F2D9' stroke='%231E1D1B' stroke-width='1.6'/%3E%3Cpolygon points='20.5,7.2 12,12 12,21.5 20.5,16.8' fill='%23FDECC8' stroke='%231E1D1B' stroke-width='1.6'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="../shared/ecosystem.css?v=2" />
+</head>
+<body>
+  <script src="../shared/ecosystem.js?v=2" data-service="agentic"></script>
+
+  <!-- =========================== TOP HEADER BAR =========================== -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle course menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
+      </button>
+      <a href="#learn" class="brand" onclick="switchTab('learn'); return false;">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E1D1B" stroke-width="1.6" stroke-linejoin="round">
+            <polygon points="12,2.5 20.5,7.2 12,12 3.5,7.2" fill="#EAE2FF"/>
+            <polygon points="3.5,7.2 12,12 12,21.5 3.5,16.8" fill="#D9F2D9"/>
+            <polygon points="20.5,7.2 12,12 12,21.5 20.5,16.8" fill="#FDECC8"/>
+            <circle cx="12" cy="12" r="2.4" fill="#FDFBF7"/>
+          </svg>
+        </div>
+        <span class="brand-name">Agentic AI &amp; AIOps <span class="brand-pill">on K8s</span></span>
+      </a>
+    </div>
+
+    <nav class="topbar-center nav-tabs" aria-label="Primary navigation">
+      <button class="nav-tab active" data-tab="learn" onclick="switchTab('learn')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Learn
+      </button>
+      <button class="nav-tab" data-tab="practice" onclick="switchTab('practice')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Practice
+      </button>
+      <button class="nav-tab" data-tab="lab" onclick="switchTab('lab')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6v5l4.5 9A2 2 0 0 1 17.7 20H6.3a2 2 0 0 1-1.8-3L9 8V3z"/></svg>
+        AIOps Lab
+      </button>
+      <button class="nav-tab" data-tab="projects" onclick="switchTab('projects')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><path d="M12 11v6M9 14h6"/></svg>
+        Projects
+      </button>
+      <button class="nav-tab" data-tab="cheatsheets" onclick="switchTab('cheatsheets')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+        Cheatsheets
+      </button>
+      <button class="nav-tab" data-tab="resources" onclick="switchTab('resources')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Refs &amp; Talks
+      </button>
+    </nav>
+
+    <div class="topbar-right">
+      <button class="search-trigger" onclick="openSearchModal()" aria-label="Search lessons and concepts">
+        <span style="display:flex;align-items:center;gap:6px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/></svg>
+          <span class="search-trigger-txt">Search AIOps, MCP, vLLM, RAG...</span>
+        </span>
+        <span class="kbd">⌘K</span>
+      </button>
+
+      <div class="track-pills desktop-tracks" id="globalTrackPills" role="group" aria-label="Domain track filter">
+        <button class="track-pill active" data-track="ALL" onclick="setGlobalTrack('ALL')">ALL</button>
+        <button class="track-pill" data-track="AIOPS" onclick="setGlobalTrack('AIOPS')">AIOPS</button>
+        <button class="track-pill" data-track="AGENTIC" onclick="setGlobalTrack('AGENTIC')">AGENTIC</button>
+        <button class="track-pill" data-track="MCP" onclick="setGlobalTrack('MCP')">MCP</button>
+        <button class="track-pill" data-track="GENAI" onclick="setGlobalTrack('GENAI')">GENAI</button>
+        <button class="track-pill" data-track="RAG" onclick="setGlobalTrack('RAG')">RAG</button>
+        <button class="track-pill" data-track="GUARDRAIL" onclick="setGlobalTrack('GUARDRAIL')">SAFETY</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Tab Bar -->
+  <div class="mobile-subbar">
+    <button class="nav-tab active" data-tab="learn" onclick="switchTab('learn')">Learn</button>
+    <button class="nav-tab" data-tab="practice" onclick="switchTab('practice')">Practice</button>
+    <button class="nav-tab" data-tab="lab" onclick="switchTab('lab')">AIOps Lab</button>
+    <button class="nav-tab" data-tab="projects" onclick="switchTab('projects')">Projects</button>
+    <button class="nav-tab" data-tab="cheatsheets" onclick="switchTab('cheatsheets')">Cheatsheets</button>
+    <button class="nav-tab" data-tab="resources" onclick="switchTab('resources')">Refs &amp; Talks</button>
+  </div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
+
+  <main id="appMain">
+  <!-- =========================== TAB 1: LEARN =========================== -->
+  <section id="view-learn" class="view active">
+    <aside class="left-sidebar" id="leftSidebar">
+      <div class="sidebar-head">
+        <span class="sidebar-head-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Course
+        </span>
+        <span class="sidebar-head-count" id="sidebarLessonCount">21 lessons</span>
+        <button class="sidebar-close-btn" aria-label="Close course sidebar" onclick="toggleMobileSidebar(false)">✕</button>
+      </div>
+      <div class="sidebar-track-wrap">
+        <div class="track-pills" id="sidebarTrackPills" style="flex-wrap:wrap;">
+          <button class="track-pill active" data-track="ALL" onclick="setGlobalTrack('ALL')">ALL</button>
+          <button class="track-pill" data-track="AIOPS" onclick="setGlobalTrack('AIOPS')">AIOPS</button>
+          <button class="track-pill" data-track="AGENTIC" onclick="setGlobalTrack('AGENTIC')">AGENTIC</button>
+          <button class="track-pill" data-track="MCP" onclick="setGlobalTrack('MCP')">MCP</button>
+          <button class="track-pill" data-track="GENAI" onclick="setGlobalTrack('GENAI')">GENAI</button>
+          <button class="track-pill" data-track="RAG" onclick="setGlobalTrack('RAG')">RAG</button>
+          <button class="track-pill" data-track="GUARDRAIL" onclick="setGlobalTrack('GUARDRAIL')">SAFETY</button>
+        </div>
+      </div>
+      <div class="course-tree" id="courseTree"></div>
+      <div class="sidebar-footer">
+        <div class="progress-row">
+          <span>PROGRESS</span>
+          <strong id="sidebarProgressText">0 / 21</strong>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="sidebarProgressBar"></div></div>
+      </div>
+    </aside>
+
+    <section class="center-stage">
+      <div class="stage-wrap">
+        <div class="lesson-head" style="flex-direction:column;align-items:stretch;gap:8px;">
+          <div>
+            <div class="breadcrumb" id="lessonBreadcrumb"></div>
+            <h1 class="lesson-title" id="lessonTitle"></h1>
+            <p class="lesson-sub" id="lessonSubtitle"></p>
+            <p class="lesson-topic-desc" id="lessonTopicDesc"></p>
+            <div class="lesson-tools-row" id="lessonToolsRow"></div>
+          </div>
+          <div class="head-meta-row">
+            <div class="head-pills" id="lessonHeadPills"></div>
+            <div class="res-btn-row">
+              <button class="btn btn-sm res-toggle-btn" id="topicRefsBtn" onclick="toggleRefPanel('topicRefs')">📚 Reference Texts ▾</button>
+              <button class="btn btn-sm res-toggle-btn" id="topicVideosBtn" onclick="toggleRefPanel('topicVideos')">▶ Reference Videos ▾</button>
+            </div>
+          </div>
+          <div id="topicRefsDrawer" class="ref-drawer"></div>
+          <div id="topicVideosDrawer" class="ref-drawer"></div>
+        </div>
+
+        <div class="metrics-bar">
+          <div class="metrics-grid" id="metricsGrid"></div>
+          <div class="stage-btns">
+            <button class="btn" id="autoPlayBtn" onclick="toggleAutoPlay()" title="Auto-advance through lesson steps">▶ Auto</button>
+            <button class="btn" id="speedBtn" onclick="cycleAnimSpeed()" title="Cycle packet animation speed">1x</button>
+            <button class="btn" onclick="replayLearnStep()" title="Replay animation (R)">↻ Replay</button>
+            <button class="btn" onclick="togglePause()" title="Pause or resume (Space)" style="min-width:84px;">
+              <span id="pauseIcon">⏸</span><span id="pauseLabel">Pause</span>
+            </button>
+            <button class="btn btn-sm" id="zoomPanBtn" onclick="toggleDiagramZoom()" title="Zoom & pan diagram on smaller screens">🔍 Fit</button>
+          </div>
+        </div>
+
+        <div class="diagram-card" id="learnDiagramCard">
+          <div class="diagram-viewport" id="learnViewport">
+            <svg id="learnSvg" class="iso-svg" viewBox="0 0 820 360" role="img" aria-label="Interactive 2.5D AIOps and Agentic AI on Kubernetes architecture diagram"></svg>
+            <div class="node-tooltip" id="nodeTooltip">
+              <div class="tt-title" id="ttTitle"></div>
+              <div class="tt-role" id="ttRole"></div>
+              <div class="tt-desc" id="ttDesc"></div>
+            </div>
+          </div>
+          <div class="trace-dock" id="learnTraceDock"></div>
+          <div class="legend-bar">
+            <div class="legend-items">
+              <span class="legend-item"><span class="legend-dot" style="background:#5B21B6;"></span>Telemetry / Context</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#D97706;"></span>Agent Tool / Inference</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#2E7D32;"></span>Verified Action / Fix</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#C53030;"></span>Alert / Blocked</span>
+            </div>
+            <span class="legend-hint" style="font-size:10px;">Tap or hover any 2.5D component to inspect</span>
+          </div>
+        </div>
+
+        <div class="timeline-card">
+          <div class="timeline-head">
+            <span>IN THIS LESSON</span>
+            <span id="timelineCounter" style="color:var(--ink);">Step 1 of 4</span>
+          </div>
+          <div class="timeline-steps" id="timelineSteps"></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="right-panel">
+      <div>
+        <div class="step-top-row">
+          <span class="step-counter" id="guideStepCounter">STEP 1 / 4</span>
+          <span class="cat-pill" id="guideCatPill">AIOPS</span>
+        </div>
+        <h2 class="guide-title" id="guideTitle"></h2>
+        <div class="guide-body" id="guideBody"></div>
+        <div id="guideCodeSlot"></div>
+        <div class="good-to-know">
+          <div class="gtk-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2.2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+          </div>
+          <div>
+            <div class="gtk-label">GOOD TO KNOW</div>
+            <div class="gtk-text" id="guideTip"></div>
+          </div>
+        </div>
+        <div class="res-btn-row" style="margin-top:10px;">
+          <button class="btn btn-sm res-toggle-btn" id="stepRefsBtn" onclick="toggleRefPanel('stepRefs')">📚 Step Refs ▾</button>
+          <button class="btn btn-sm res-toggle-btn" id="stepVideosBtn" onclick="toggleRefPanel('stepVideos')">▶ Step Videos ▾</button>
+        </div>
+        <div id="stepRefsDrawer" class="ref-drawer"></div>
+        <div id="stepVideosDrawer" class="ref-drawer"></div>
+      </div>
+
+      <div class="nav-footer">
+        <div>
+          <div class="nav-btn-row">
+            <button class="btn" id="prevStepBtn" onclick="prevStep()">← Back</button>
+            <button class="btn btn-sage nav-next" id="nextStepBtn" onclick="nextStep()">
+              <span id="nextStepLabel">Next</span><span>→</span>
+            </button>
+          </div>
+          <div class="shortcut-hint" style="margin-top:8px;">
+            <span class="kbd">←</span><span class="kbd">→</span> step <span>·</span>
+            <span class="kbd">R</span> replay <span>·</span>
+            <span class="kbd">Space</span> pause
+          </div>
+        </div>
+
+        <div class="checklist-box">
+          <div class="checklist-head">YOU'LL LEARN</div>
+          <ul class="checklist-ul" id="learnChecklist"></ul>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- =========================== TAB 2: PRACTICE =========================== -->
+  <section id="view-practice" class="view">
+    <div class="container-md">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Production AIOps, Agentic K8s &amp; GenAI Incident Drills</div>
+          <h1 class="page-title">Practice &amp; Architecture Bank</h1>
+          <p class="page-sub">20 interactive incident drills + 16 deep architecture &amp; interview Q&amp;As with layman explanations and YAML fixes.</p>
+        </div>
+        <div class="track-pills" id="practiceModePills">
+          <button class="track-pill active" data-pmode="drills" onclick="setPracticeMode('drills')">🎯 Scenario Drills (20)</button>
+          <button class="track-pill" data-pmode="scenarios" onclick="setPracticeMode('scenarios')">💬 Q&amp;A Bank (16)</button>
+        </div>
+      </div>
+
+      <!-- MODE A: INTERACTIVE DRILLS -->
+      <div id="practiceDrillsWrap" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="filter-pills" id="practiceFilterPills">
+            <button class="filter-pill active" data-cat="All" onclick="setPracticeFilter('All')">All</button>
+            <button class="filter-pill" data-cat="AIOps & Agents" onclick="setPracticeFilter('AIOps & Agents')">AIOps &amp; Agents</button>
+            <button class="filter-pill" data-cat="MCP & Controllers" onclick="setPracticeFilter('MCP & Controllers')">MCP &amp; CRDs</button>
+            <button class="filter-pill" data-cat="GenAI & GPUs" onclick="setPracticeFilter('GenAI & GPUs')">GenAI &amp; GPUs</button>
+            <button class="filter-pill" data-cat="RAG & Evals" onclick="setPracticeFilter('RAG & Evals')">RAG &amp; Evals</button>
+            <button class="filter-pill" data-cat="Guardrails & Safety" onclick="setPracticeFilter('Guardrails & Safety')">Guardrails &amp; Safety</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="btn" style="cursor:default;">Score: <span id="practiceScore" style="color:var(--sage-ink);">0</span> / <span id="practiceTotal">20</span></div>
+            <button class="btn" onclick="resetPractice()">↻ Reset</button>
+          </div>
+        </div>
+        <div class="practice-card" id="practiceCard"></div>
+      </div>
+
+      <!-- MODE B: ARCHITECTURE Q&A BANK -->
+      <div id="practiceScenariosWrap" style="display:none;flex-direction:column;gap:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="filter-pills" id="scenarioCatPills">
+            <button class="filter-pill active" data-scat="ALL" onclick="setScenarioCat('ALL')">All</button>
+            <button class="filter-pill" data-scat="AIOps & Observability" onclick="setScenarioCat('AIOps & Observability')">AIOps</button>
+            <button class="filter-pill" data-scat="Agentic Remediation" onclick="setScenarioCat('Agentic Remediation')">Remediation</button>
+            <button class="filter-pill" data-scat="GenAI & GPU Infra" onclick="setScenarioCat('GenAI & GPU Infra')">GenAI &amp; GPUs</button>
+            <button class="filter-pill" data-scat="RAG, Evals & LLMOps" onclick="setScenarioCat('RAG, Evals & LLMOps')">RAG &amp; Evals</button>
+            <button class="filter-pill" data-scat="Security & Guardrails" onclick="setScenarioCat('Security & Guardrails')">Security</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="scenarioSearchInput" class="scenario-search" placeholder="Filter Q&A (vLLM, MCP, Prompt Injection...)" oninput="setScenarioSearch(this.value)" />
+            <span class="btn btn-sm" style="cursor:default;">Reviewed: <span id="scenarioReviewedCount" style="color:var(--sage-ink);">0</span> / 16</span>
+          </div>
+        </div>
+        <div id="scenarioBankList" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================== TAB 3: AIOPS LAB =========================== -->
+  <section id="view-lab" class="view">
+    <div class="container-lg">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">Interactive Agentic AIOps &amp; GenAI K8s Guardrails Simulator</div>
+          <h1 class="page-title">AIOps Architecture Lab</h1>
+          <p class="page-sub">Dial live incident &amp; token load, complete guided architecture missions, toggle 12 guardrails, inspect YAML, and inject real attacks or cluster faults.</p>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+          <button class="btn btn-sm" onclick="labPreset('agent')">🛡 Safe Agent Only</button>
+          <button class="btn btn-sm" onclick="labPreset('genai')">⚡ Scale-Out GenAI</button>
+          <button class="btn btn-sage btn-sm" onclick="labPreset('prod')">★ Full Prod Stack (12/12)</button>
+          <button class="btn btn-sm" onclick="exportLabBlueprint()">⎘ Export Blueprint</button>
+          <button class="btn btn-sm" onclick="labPreset('naive')">Reset Naive Agent</button>
+        </div>
+      </div>
+
+      <div class="lab-grid">
+        <div class="lab-sidebar-col">
+          <div class="lab-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span class="lab-panel-title">Incident &amp; Token Traffic Load</span>
+              <span class="badge-chip" id="labLoadBadge">1x · 40 req/m</span>
+            </div>
+            <div class="load-slider-wrap">
+              <input type="range" id="labLoadSlider" min="1" max="10" value="1" oninput="setLabLoad(this.value)" />
+              <div class="load-scale-labels">
+                <span>1x Calm</span>
+                <span>5x Busy</span>
+                <span>10x Alert Storm</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="lab-panel-title">AIOps &amp; GenAI Guardrails (12)</span>
+              <span class="badge-chip" id="labActiveCount">0 / 12 ON</span>
+            </div>
+            <div class="track-pills" id="labGroupPills" style="justify-content:space-between;">
+              <button class="track-pill active" data-lgrp="ALL" onclick="setLabGroup('ALL')">ALL (12)</button>
+              <button class="track-pill" data-lgrp="agent" onclick="setLabGroup('agent')">Agent &amp; MCP (6)</button>
+              <button class="track-pill" data-lgrp="genai" onclick="setLabGroup('genai')">GenAI &amp; RAG (6)</button>
+            </div>
+            <div class="toggle-list" id="labToggles"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;min-width:0;">
+          <div class="gauges-row">
+            <div class="gauge-card">
+              <div class="gauge-top"><span>AUTONOMY SAFETY</span><span class="gauge-score" id="gSafVal">0%</span></div>
+              <div class="gauge-track"><div class="gauge-bar" id="gSafBar"></div></div>
+            </div>
+            <div class="gauge-card">
+              <div class="gauge-top"><span>MTTR SPEED</span><span class="gauge-score" id="gMttrVal">0%</span></div>
+              <div class="gauge-track"><div class="gauge-bar" id="gMttrBar"></div></div>
+            </div>
+            <div class="gauge-card">
+              <div class="gauge-top"><span>INFERENCE EFF.</span><span class="gauge-score" id="gInfVal">0%</span></div>
+              <div class="gauge-track"><div class="gauge-bar" id="gInfBar"></div></div>
+            </div>
+            <div class="gauge-card">
+              <div class="gauge-top"><span>ANTI-HALLUCINATION</span><span class="gauge-score" id="gHalVal">0%</span></div>
+              <div class="gauge-track"><div class="gauge-bar" id="gHalBar"></div></div>
+            </div>
+          </div>
+
+          <div class="lab-telemetry-row" id="labTelemetryRow"></div>
+
+          <div class="lab-panel" style="gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span class="lab-panel-title">Guided Architecture Missions</span>
+              <span class="badge-chip" id="labMissionProgress">0 / 6 Solved</span>
+            </div>
+            <div class="missions-grid" id="labMissionsGrid"></div>
+          </div>
+
+          <div class="lab-panel" style="gap:9px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span class="lab-panel-title">Inject Live Incident / Adversarial Attack</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-sm" onclick="runLabAutoSweep()">▶ Auto-Stress Audit</button>
+                <button class="btn btn-sm" onclick="triggerLabEvent('normal')">✓ Reset Steady State</button>
+              </div>
+            </div>
+            <div class="chaos-row" id="labChaosBtns">
+              <button class="btn chaos-btn" data-ev="pod-oom" onclick="triggerLabEvent('pod-oom')">🔥 Prod OOMKilled Storm</button>
+              <button class="btn chaos-btn" data-ev="prompt-inj" onclick="triggerLabEvent('prompt-inj')">☠ Prompt Injection in Logs</button>
+              <button class="btn chaos-btn" data-ev="runaway-loop" onclick="triggerLabEvent('runaway-loop')">🌀 Infinite Tool-Call Loop</button>
+              <button class="btn chaos-btn" data-ev="gpu-surge" onclick="triggerLabEvent('gpu-surge')">📈 10x LLM &amp; KV-Cache Surge</button>
+              <button class="btn chaos-btn" data-ev="bad-fix" onclick="triggerLabEvent('bad-fix')">⚠ Hallucinated kubectl delete</button>
+              <button class="btn chaos-btn" data-ev="cloud-429" onclick="triggerLabEvent('cloud-429')">🚫 Cloud LLM 429 Outage</button>
+            </div>
+          </div>
+
+          <div class="diagram-card" id="labDiagramCard">
+            <div class="diagram-viewport" id="labViewport">
+              <svg id="labSvg" class="iso-svg" viewBox="0 0 820 360" role="img" aria-label="Interactive AIOps Lab live architecture diagram"></svg>
+              <div class="node-tooltip" id="labTooltip">
+                <div class="tt-title" id="labTtTitle"></div>
+                <div class="tt-role" id="labTtRole"></div>
+                <div class="tt-desc" id="labTtDesc"></div>
+              </div>
+            </div>
+            <div class="trace-dock" id="labTraceDock"></div>
+            <div class="legend-bar">
+              <div class="legend-items">
+                <span class="legend-item"><span class="legend-dot" style="background:#5B21B6;"></span>Telemetry / Context</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#D97706;"></span>Agent Tool / Inference</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#2E7D32;"></span>Verified Action / Fix</span>
+                <span class="legend-item"><span class="legend-dot" style="background:#C53030;"></span>Alert / Blocked</span>
+              </div>
+              <span id="labStatusChip" style="font-weight:700;color:var(--sage-ink);">● AIOPS PLATFORM STEADY</span>
+            </div>
+          </div>
+
+          <div class="lab-explainer-card" id="labExplainerCard"></div>
+
+          <div class="console-box" id="labConsole"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================== TAB 4: PROJECTS =========================== -->
+  <section id="view-projects" class="view">
+    <div class="container-lg">
+      <div class="res-hero-card">
+        <div class="res-hero-top">
+          <div>
+            <div class="eyebrow">Hands-On Kubernetes, MCP, GitOps &amp; GenAI Capstone Builds</div>
+            <h1 class="page-title">Build Real Job-Ready Projects</h1>
+            <p class="page-sub">10 portfolio-grade Agentic AI &amp; AIOps capstone projects with detailed architecture descriptions, career impact points, 2.5D blueprints, checkable milestones, and starter code.</p>
+          </div>
+          <div class="res-stats-row">
+            <span class="res-stat-pill">🛠 10 Capstone Builds</span>
+            <span class="res-stat-pill" id="projectsDoneBadge">✓ 0 / 40 Milestones</span>
+            <span class="res-stat-pill">☸ kind / Helm Ready</span>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="track-pills" id="projectDiffPills">
+            <button class="track-pill active" data-pdiff="ALL" onclick="setProjectDiff('ALL')">All Levels</button>
+            <button class="track-pill" data-pdiff="Starter" onclick="setProjectDiff('Starter')">Starter</button>
+            <button class="track-pill" data-pdiff="Intermediate" onclick="setProjectDiff('Intermediate')">Intermediate</button>
+            <button class="track-pill" data-pdiff="Capstone" onclick="setProjectDiff('Capstone')">Capstone</button>
+          </div>
+          <input type="text" id="projectSearchInput" class="res-search-input" placeholder="Search MCP, ArgoCD, vLLM, Qdrant, Envoy..." oninput="setProjectSearch(this.value)" />
+        </div>
+
+        <div class="res-toolbar">
+          <div class="track-pills" id="projectTrackPills">
+            <button class="track-pill active" data-ptrack="ALL" onclick="setProjectTrack('ALL')">ALL</button>
+            <button class="track-pill" data-ptrack="AIOPS" onclick="setProjectTrack('AIOPS')">AIOPS</button>
+            <button class="track-pill" data-ptrack="AGENTIC" onclick="setProjectTrack('AGENTIC')">AGENTIC</button>
+            <button class="track-pill" data-ptrack="MCP" onclick="setProjectTrack('MCP')">MCP</button>
+            <button class="track-pill" data-ptrack="GENAI" onclick="setProjectTrack('GENAI')">GENAI</button>
+            <button class="track-pill" data-ptrack="RAG" onclick="setProjectTrack('RAG')">RAG</button>
+            <button class="track-pill" data-ptrack="GUARDRAIL" onclick="setProjectTrack('GUARDRAIL')">SAFETY</button>
+          </div>
+          <span class="badge-chip" id="projectResultCount">Showing 10 projects</span>
+        </div>
+      </div>
+
+      <div id="projectsWorkspace"></div>
+      <div class="projects-grid" id="projectsGrid"></div>
+    </div>
+  </section>
+
+  <!-- =========================== TAB 5: CHEATSHEETS =========================== -->
+  <section id="view-cheatsheets" class="view">
+    <div class="container-lg">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">AIOps, MCP, GenAI Inference &amp; Agent Safety Field Reference</div>
+          <h1 class="page-title">AIOps &amp; GenAI K8s Cheatsheets</h1>
+          <p class="page-sub">Copy-ready MCP RBAC specs, Gateway API Inference Extension YAML, vLLM + KEDA GPU configs, DRA, Autonomy Levels &amp; OTel GenAI PromQL.</p>
+        </div>
+        <div class="track-pills" id="sheetFilterPills">
+          <button class="track-pill active" data-strack="ALL" onclick="setSheetFilter('ALL')">ALL</button>
+          <button class="track-pill" data-strack="AIOPS" onclick="setSheetFilter('AIOPS')">AIOPS</button>
+          <button class="track-pill" data-strack="AGENTIC" onclick="setSheetFilter('AGENTIC')">AGENTIC</button>
+          <button class="track-pill" data-strack="MCP" onclick="setSheetFilter('MCP')">MCP</button>
+          <button class="track-pill" data-strack="GENAI" onclick="setSheetFilter('GENAI')">GENAI</button>
+          <button class="track-pill" data-strack="RAG" onclick="setSheetFilter('RAG')">RAG</button>
+          <button class="track-pill" data-strack="GUARDRAIL" onclick="setSheetFilter('GUARDRAIL')">SAFETY</button>
+        </div>
+      </div>
+      <div class="sheets-grid" id="cheatsheetsGrid"></div>
+    </div>
+  </section>
+
+  <!-- =========================== TAB 6: REFS & TALKS =========================== -->
+  <section id="view-resources" class="view">
+    <div class="container-lg">
+      <div class="res-hero-card">
+        <div class="res-hero-top">
+          <div>
+            <div class="eyebrow">Curated CNCF, AIOps &amp; GenAI on Kubernetes Learning Hub</div>
+            <h1 class="page-title">Channels, Talks &amp; Official Specs</h1>
+            <p class="page-sub">Explore verified community channels, topic-matched talks, and official documentation mapped directly to every lesson.</p>
+          </div>
+          <div class="res-stats-row">
+            <span class="res-stat-pill">📺 8 Curated Channels</span>
+            <span class="res-stat-pill">▶ 63 Video Walkthroughs</span>
+            <span class="res-stat-pill">📚 73 Official Specs</span>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="track-pills" id="resourceModePills">
+            <button class="track-pill active" data-rmode="channels" onclick="setResourceMode('channels')">📺 Curated Channels (8)</button>
+            <button class="track-pill" data-rmode="talks" onclick="setResourceMode('talks')">▶ Video Walkthroughs (63)</button>
+            <button class="track-pill" data-rmode="docs" onclick="setResourceMode('docs')">📚 Official Docs (21)</button>
+          </div>
+          <input type="text" id="resourceSearchInput" class="res-search-input" placeholder="Search CNCF, Kueue, KServe, Temporal, vLLM, DeepFlow..." oninput="setResourceSearch(this.value)" />
+        </div>
+
+        <div class="res-toolbar">
+          <div class="track-pills" id="resourceTrackPills">
+            <button class="track-pill active" data-rtrack="ALL" onclick="setResourceTrack('ALL')">ALL</button>
+            <button class="track-pill" data-rtrack="AIOPS" onclick="setResourceTrack('AIOPS')">AIOPS</button>
+            <button class="track-pill" data-rtrack="AGENTIC" onclick="setResourceTrack('AGENTIC')">AGENTIC</button>
+            <button class="track-pill" data-rtrack="MCP" onclick="setResourceTrack('MCP')">MCP</button>
+            <button class="track-pill" data-rtrack="GENAI" onclick="setResourceTrack('GENAI')">GENAI</button>
+            <button class="track-pill" data-rtrack="RAG" onclick="setResourceTrack('RAG')">RAG</button>
+            <button class="track-pill" data-rtrack="GUARDRAIL" onclick="setResourceTrack('GUARDRAIL')">SAFETY</button>
+          </div>
+          <span class="badge-chip" id="resourceResultCount">Showing 8 channels</span>
+        </div>
+      </div>
+
+      <div id="resourcesContent"></div>
+    </div>
+  </section>
+  </main>
+
+  <!-- =========================== QUICK JUMP SEARCH MODAL (⌘K) =========================== -->
+  <div class="modal-backdrop" id="searchModal" onclick="if(event.target===this) closeSearchModal()">
+    <div class="search-modal">
+      <div class="search-row">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B665C" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/></svg>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search lessons, projects, Kueue, KServe, Temporal, vLLM, MCP..." autocomplete="off" />
+        <button class="kbd" onclick="closeSearchModal()">ESC</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied to clipboard!</div>
+
+  <script src="data-lessons.js?v=2"></script>
+  <script src="data-lessons-genai.js?v=1"></script>
+  <script src="data-lessons-cncf.js?v=2"></script>
+  <script src="data-extra.js?v=2"></script>
+  <script src="data-scenarios.js?v=2"></script>
+  <script src="data-references.js?v=5"></script>
+  <script src="data-projects.js?v=2"></script>
+  <script src="app.js?v=9"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cncf-certs-web
+  namespace: learn-to-scale
+  labels:
+    app: cncf-certs-web
+    app.kubernetes.io/part-of: learn-to-scale
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cncf-certs-web
+  template:
+    metadata:
+      labels:
+        app: cncf-certs-web
+    spec:
+      containers:
+        - name: web
+          image: cncf-certs-web:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cncf-certs-web
+  namespace: learn-to-scale
+  labels:
+    app: cncf-certs-web
+spec:
+  selector:
+    app: cncf-certs-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
